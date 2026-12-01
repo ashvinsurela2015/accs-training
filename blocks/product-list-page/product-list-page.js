@@ -23,11 +23,46 @@ import { getSearchStateFromUrl, applySearchStateToUrl } from './search-url.js';
 import '../../scripts/initializers/search.js';
 import '../../scripts/initializers/wishlist.js';
 
+const DEFAULT_APPROVAL_THRESHOLD = 500;
+
+/**
+ * Parses the authored "Approval Threshold" cell (e.g. "500", "$1,000", "750.50").
+ * Falls back to DEFAULT_APPROVAL_THRESHOLD when blank or not a positive number.
+ * @param {string|string[]|undefined} raw value from readBlockConfig
+ * @returns {number}
+ */
+function getApprovalThreshold(raw) {
+  // Authors may split the cell into several paragraphs; use the first non-empty one.
+  const text = (Array.isArray(raw) ? raw.find((v) => v?.trim()) : raw)?.trim();
+  if (!text) return DEFAULT_APPROVAL_THRESHOLD;
+
+  const amount = Number(text.replace(/[^0-9.-]/g, ''));
+  if (!Number.isFinite(amount) || amount <= 0) {
+    console.warn(`product-list-page: invalid Approval Threshold "${text}", using ${DEFAULT_APPROVAL_THRESHOLD}`);
+    return DEFAULT_APPROVAL_THRESHOLD;
+  }
+  return amount;
+}
+
+function formatThreshold(amount) {
+  return `$${amount.toLocaleString('en-US', {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
 export default async function decorate(block) {
   const labels = await fetchPlaceholders();
 
   const config = readBlockConfig(block);
   const pageSize = parseInt(config.pagesize, 10) || 9;
+
+  // IMPORTANT: This dollar amount is display-only. It must match whatever actually
+  // enforces order approval in Commerce (e.g. the approval rule / B2B purchase
+  // order rule configured in the Commerce Admin). Nothing here keeps the two in
+  // sync -- if the Commerce rule changes, update the "Approval Threshold" row in
+  // the authored document too, or shoppers will be shown the wrong limit.
+  const approvalThreshold = getApprovalThreshold(config['approval-threshold']);
 
   const fragment = document.createRange().createContextualFragment(`
     <div class="search__wrapper">
@@ -188,6 +223,14 @@ export default async function decorate(block) {
           actionsWrapper.appendChild(addToCartBtn);
           actionsWrapper.appendChild($wishlistToggle);
           ctx.replaceWith(actionsWrapper);
+        },
+        // General policy notice (not tied to the shopper's cart), shown above the grid.
+        Header: (ctx) => {
+          const el = document.createElement('div');
+          el.className = 'approval-disclaimer';
+          el.setAttribute('role', 'note');
+          el.textContent = `Orders over ${formatThreshold(approvalThreshold)} are reviewed and manually approved before they ship.`;
+          ctx.appendChild(el);
         },
       },
     })($productList),

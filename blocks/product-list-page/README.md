@@ -12,6 +12,7 @@ Block configuration is read via `readBlockConfig(block)`.
 |----------|--------|
 | `urlpath` | When set, the block runs in **category page** mode: it filters by `categoryPath` and shows all products in that category. When absent, the block runs in **search page** mode and uses the `q` URL parameter as the search phrase. The value is also stored on the block as `data-urlpath` for use by other blocks (e.g. enrichment). |
 | `pageSize` | Number of products per page. Defaults to `9` if not set or invalid. |
+| `Approval Threshold` | Dollar amount shown in the manual-approval disclaimer above the product grid (rendered via the `SearchResults` `Header` slot). Accepts `500`, `$1,000`, `750.50`. Defaults to `500` if blank or invalid. **Display-only**: must be kept in sync by hand with the rule that actually enforces order approval in Commerce. |
 
 ## Integration
 

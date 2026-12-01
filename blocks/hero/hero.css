@@ -1,3 +1,11 @@
+.hero.dark picture {
+  background-color: var(--color-neutral-900);
+}
+
+.hero.dark p {
+  color: var(--color-neutral-50);
+}
+
 .hero-container .hero-wrapper {
   max-width: unset;
   padding: 0;

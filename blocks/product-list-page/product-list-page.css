@@ -121,3 +121,16 @@
         justify-content: flex-end;
     }
 }
+
+/* Approval disclaimer (SearchResults Header slot) - informational, non-blocking */
+.block.product-list-page .approval-disclaimer {
+    margin-block-end: var(--spacing-small);
+    padding: var(--spacing-xsmall) var(--spacing-small);
+    border: 1px solid var(--color-neutral-400);
+    border-inline-start: 4px solid var(--color-brand-500);
+    border-radius: var(--shape-border-radius-1);
+    background-color: var(--color-neutral-100);
+    color: var(--color-neutral-800);
+    font: var(--type-body-2-default-font);
+    letter-spacing: var(--type-body-2-default-letter-spacing);
+}
